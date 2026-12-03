@@ -1,1 +1,33 @@
 
+name: Crear CODEQUIZ para Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar compilador
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Crear archivo EXE
+        shell: msys2 {0}
+        run: gcc -std=c11 -O2 codequiz.c -o CODEQUIZ.exe
+
+      - name: Guardar ejecutable
+        uses: actions/upload-artifact@v4
+        with:
+          name: CODEQUIZ-Windows
+          path: CODEQUIZ.exe
+
